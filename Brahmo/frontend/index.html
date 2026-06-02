@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Brahmo Knowledge Pipeline</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Brahmo Capture Dashboard</h1>
+            <div>
+                <label style="font-weight: bold;">Patient File Matrix: </label>
+                <!--
+                    BUG FIX #1:
+                    The old HTML had id="patient-select" (with a hyphen).
+                    But app.js was looking for id="patientSelect" (camelCase, no hyphen).
+                    Because the names didn't match, JavaScript could never find this element,
+                    so patients never loaded and currentPatientId was always empty.
+                    Fix: rename this to id="patientSelect" so both sides match.
+                -->
+                <select id="patientSelect">
+                    <option value="">Loading patients...</option>
+                </select>
+            </div>
+        </header>
+
+        <main class="grid-layout">
+            <section class="input-panel">
+                <h2>Step 1: Clinical Narrative Capture</h2>
+
+                <!-- Microphone button for voice input -->
+                <button id="micBtn" type="button">🎙️ Dictate via Microphone (Web Speech)</button>
+
+                <!-- Step 1a: Doctor types or speaks the transcript here -->
+                <textarea id="transcriptInput"
+                    placeholder="Paste conversation logs or speak into the microphone entry field...">
+                </textarea>
+
+                <!-- Warning banner reminding the doctor to review before processing -->
+                <div id="transcriptAlert" class="alert-banner">
+                    ⚠️ Human-in-the-Loop Verification Required before Extraction.
+                </div>
+
+                <!-- Step 1b: After clicking Approve, the text is copied here for final review/edit -->
+                <textarea id="reviewedTranscript"
+                    placeholder="Editable Document Review Area (Checkpoint #1)"
+                    disabled>
+                </textarea>
+
+                <!-- BUG FIX #2:
+                     The Approve button was there but after clicking it,
+                     it hid itself and showed extractBtn — but extractBtn's click
+                     handler was wired up correctly already. The problem was that
+                     currentPatientId was always "" because patientSelect never
+                     loaded (due to Bug #1). Now that Bug #1 is fixed, this flow works.
+                -->
+                <button id="approveBtn" class="primary-btn">
+                    Approve &amp; Advance Stage
+                </button>
+                <button id="extractBtn" class="success-btn" style="display:none;">
+                    Execute Intelligent Knowledge Processing
+                </button>
+            </section>
+
+            <section class="output-panel">
+                <h2>Step 2: Distinct Confidence-Tier Classifications</h2>
+                <div id="resultsWrapper">
+                    <p class="placeholder-text">Awaiting transcript checkpoint authorization above...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="/static/app.js"></script>
+</body>
+</html>
